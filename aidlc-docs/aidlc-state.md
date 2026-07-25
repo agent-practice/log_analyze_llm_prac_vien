@@ -10,7 +10,9 @@
 - [x] WO-102 스키마+생성기+저장계층 — hermes 구현(84f228b, 275건) → review APPROVE(재현성 해시 일치, 이상8종 실측 확인) → main 머지 완료 (2026-07-26)
 - [x] WO-103 룰셋 5종 — hermes 구현(a84b920) → review BLOCK(docstring 취지 누락) → hermes 재작업(c7c23fa) → review APPROVE → main 머지 완료 (2026-07-26). 실데이터 검출 5건 전부 스펙 기대값과 일치.
 - [x] **게이트 G2 통과** (open-questions Q5): 사용자가 룰 감사 결과 확인 후 WO-104 진행 승인 (2026-07-26)
-- [ ] Construction — WO-104 ~ WO-105 (fleet: hermes-log_analyze_llm_prac / review-log_analyze_llm_prac)
+- [x] WO-104 LLM 감사도구 — hermes 구현(67d7606) → review BLOCK(테스트 실질검증 부족 2건) → hermes 재작업(1b87832) → review APPROVE(뮤테이션 테스트로 재검증 확인) → main 머지 완료 (2026-07-26). Ollama qwen3:14b 스모크 완주 확인.
+- [ ] Construction — WO-105 (통합 감사, MVP 마지막 WO) (fleet: hermes-log_analyze_llm_prac / review-log_analyze_llm_prac)
+- [ ] 게이트 G2 — WO-105 완료 시점 확인 (MVP 데모)
 - [ ] 게이트 G2 — WO-103 완료 시점 확인
 - [ ] 게이트 G2 — WO-105 완료 시점 확인 (MVP 데모)
 - [ ] Build & Test — 최종 E2E
