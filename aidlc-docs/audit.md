@@ -1,0 +1,11 @@
+# Audit Log — log_analyze_llm_prac
+
+기록: 중요한 사용자 입력, 승인/반려, 근거가 남는 결정.
+
+## 2026-07-25
+
+- 사용자 요청: "agent-101 폴더에서 로그 분석 하는 에이전트 파트 찾아와봐" → 로컬 `/Users/vien/projects/agent-101`에 해당 파트 없음, GitHub `agent-practice/vien_agent_prac`에서 발견(결제 원장 이상행위 감사 에이전트).
+- 사용자 요청: "해당 감사 & 애매패턴 잡기 llm 을 여기서 ai-dlc & fleet으로 구현하고 싶어. 룰셋과 이상행위는 같어" → AI-DLC Inception 착수 결정. 룰 5종(R-02/04/06/07/08) + LLM 3관점(temporal_pattern/reputation_trend/novel_residual) 동일 유지가 제약(C-1, C-2)으로 확정.
+- Inception 문서 6종 작성·저장 완료. **게이트 G1 승인 대기 중** — `aidlc-docs/inception/open-questions.md` Q1~Q5 답변 필요.
+- 사용자가 AskUserQuestion으로 Q1~Q4 전부 기본안 선택(JSONL / 로컬 Ollama qwen3:14b / 로그 커밋 / WO-106 범위 제외). Q5는 미질의, 기본안 자동 확정. **게이트 G1 통과** — Construction 진입.
+- Fable이 open-questions.md·work-units.md 갱신판과 WO-100(스캐폴드) 명령서를 작성, 오케스트레이터가 무수정 저장. Construction 착수.

@@ -1,0 +1,30 @@
+# AI-DLC 진행 상태 — log_analyze_llm_prac
+
+## 단계 체크리스트
+
+- [x] Workspace Detection — greenfield, 빈 git repo, CLAUDE.md 없음
+- [x] Inception — 문서 6종 작성 완료 (`aidlc-docs/inception/`)
+- [x] 게이트 G1 — open-questions.md Q1~Q4 사용자 확정(전부 기본안), Q5 기본안 자동 확정 (2026-07-26)
+- [ ] Construction — WO-100(대기, 명령서 준비됨) ~ WO-105 (fleet: hermes-log_analyze_llm_prac / review-log_analyze_llm_prac)
+- [ ] 게이트 G2 — WO-103 완료 시점 확인
+- [ ] 게이트 G2 — WO-105 완료 시점 확인 (MVP 데모)
+- [ ] Build & Test — 최종 E2E
+- [ ] Operations — 해당 없음 (로컬 학습용)
+
+## 확정 사항 (G1)
+
+- Q1 스토리지: JSONL + JSON 파일
+- Q2 LLM 백엔드: 로컬 Ollama qwen3:14b 고정
+- Q3 합성 로그 git 커밋: 커밋
+- Q4 WO-106: 범위 제외 — MVP는 WO-100~105로 종료
+- Q5 게이트 운영: WO-103·WO-105 두 지점 확인 (기본안)
+
+## 진행 로그
+
+- 2026-07-25: Inception 문서 6종(requirements/user-stories/workflow-plan/application-design/work-units/open-questions) Agent(model:"fable") 작성 → 오케스트레이터 무수정 저장. 참고 구현: `agent-practice/vien_agent_prac` (로컬 클론 `/Users/vien/projects/agent-101`). 룰 5종·LLM 3관점 동일 유지 조건.
+- 2026-07-25: fleet 레인(`hermes-log_analyze_llm_prac`, `review-log_analyze_llm_prac`) 미기동 확인 — Construction 승인 이후 세팅 예정.
+
+## 참고
+
+- 참고 구현 정본 파일: `/Users/vien/projects/agent-101/{core.py,ledger_rules.py,ledger_agent.py,scripts/build_ledger.py,docs/agent-ledger-schema.md}`
+- fleet slug: `log_analyze_llm_prac`
