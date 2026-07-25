@@ -27,9 +27,18 @@ def test_overview_includes_period_totals_types_and_agent_hour_histograms():
         "reputation_snapshot",
     }:
         assert event_type in output
-    assert "에이전트×시간대" in output
+    histogram_header = "에이전트×시간대 결제·송금 건수 (hour:건수):\n"
+    _, separator, histogram = output.partition(histogram_header)
+    assert separator
+    histogram_lines = histogram.splitlines()
     for agent_id in {"agt_7e33", "agt_4c70", "agt_0d3f"}:
-        assert agent_id in output
+        assert any(
+            re.fullmatch(
+                rf"\s*{re.escape(agent_id)} → \d{{2}}:\d+(?: \d{{2}}:\d+)*",
+                line,
+            )
+            for line in histogram_lines
+        )
 
 
 def test_query_events_limits_rows_combines_filters_and_handles_no_matches():
@@ -56,11 +65,29 @@ def test_query_events_limits_rows_combines_filters_and_handles_no_matches():
     assert agent_type_rows
     assert all(event["agent_id"] in row and event["event_type"] in row for row in agent_type_rows)
 
-    assert _event_lines(ledger_agent.query_events(min_amount=float(event["amount"])))
-    assert _event_lines(ledger_agent.query_events(date=event["ts"][:10]))
-    assert _event_lines(
-        ledger_agent.query_events(recipient_address=event["recipient_address"])
+    strict_event = max(
+        (item for item in store.load_events() if item.get("amount") is not None),
+        key=lambda item: float(item["amount"]),
     )
+    min_amount = float(strict_event["amount"])
+    min_amount_rows = _event_lines(ledger_agent.query_events(min_amount=min_amount))
+    assert min_amount_rows
+    assert all(float(row.split(" | ")[4].split()[0]) >= min_amount for row in min_amount_rows)
+    assert len(min_amount_rows) < len(unrestricted_rows)
+
+    date = strict_event["ts"][:10]
+    date_rows = _event_lines(ledger_agent.query_events(date=date))
+    assert date_rows
+    assert all(row.startswith(date) for row in date_rows)
+    assert len(date_rows) < len(unrestricted_rows)
+
+    recipient_address = strict_event["recipient_address"]
+    recipient_rows = _event_lines(
+        ledger_agent.query_events(recipient_address=recipient_address)
+    )
+    assert recipient_rows
+    assert all(row.split(" | ")[5] == f"→{recipient_address}" for row in recipient_rows)
+    assert len(recipient_rows) < len(unrestricted_rows)
     assert ledger_agent.query_events(charge_ref="missing-ref") == "(조건에 맞는 이벤트 없음)"
 
 
