@@ -1,0 +1,26 @@
+[
+  {
+    "address": "0xArc55dE1290bB4c39F2b",
+    "name": "Arc Research",
+    "service": "리서치 리포트",
+    "vendor_id": "vnd_A"
+  },
+  {
+    "address": "0xBcn88aF3471cD0e2A114",
+    "name": "Beacon Data",
+    "service": "데이터셋 API",
+    "vendor_id": "vnd_B"
+  },
+  {
+    "address": "0xCdr19eB5023aE8f7D5f9",
+    "name": "Cinder Compute",
+    "service": "GPU 연산",
+    "vendor_id": "vnd_C"
+  },
+  {
+    "address": "0xDft42cA9815fB3e1C6d0",
+    "name": "Drift Translate",
+    "service": "번역 API",
+    "vendor_id": "vnd_D"
+  }
+]
