@@ -6,7 +6,8 @@
 - [x] Inception — 문서 6종 작성 완료 (`aidlc-docs/inception/`)
 - [x] 게이트 G1 — open-questions.md Q1~Q4 사용자 확정(전부 기본안), Q5 기본안 자동 확정 (2026-07-26)
 - [x] WO-100 스캐폴드 — hermes 구현(2089fae) → review APPROVE → main 머지(2089fae, a33fbcf) 완료 (2026-07-26)
-- [ ] Construction — WO-101 ~ WO-105 (fleet: hermes-log_analyze_llm_prac / review-log_analyze_llm_prac)
+- [x] WO-101 코어 루프 — hermes 구현(0743b49) → review APPROVE → main 머지(fast-forward) 완료 (2026-07-26)
+- [ ] Construction — WO-102 ~ WO-105 (fleet: hermes-log_analyze_llm_prac / review-log_analyze_llm_prac)
 - [ ] 게이트 G2 — WO-103 완료 시점 확인
 - [ ] 게이트 G2 — WO-105 완료 시점 확인 (MVP 데모)
 - [ ] Build & Test — 최종 E2E

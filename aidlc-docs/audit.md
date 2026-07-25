@@ -10,3 +10,4 @@
 - 사용자가 AskUserQuestion으로 Q1~Q4 전부 기본안 선택(JSONL / 로컬 Ollama qwen3:14b / 로그 커밋 / WO-106 범위 제외). Q5는 미질의, 기본안 자동 확정. **게이트 G1 통과** — Construction 진입.
 - Fable이 open-questions.md·work-units.md 갱신판과 WO-100(스캐폴드) 명령서를 작성, 오케스트레이터가 무수정 저장. Construction 착수.
 - fleet 레인 기동(hermes-log_analyze_llm_prac, review-log_analyze_llm_prac) + 워크트리(`../log_analyze_llm_prac-hermes`, wo/100). WO-100 hermes 구현(커밋 2089fae) → 오케스트레이터 완료기준 재실측 통과 → review(codex sol) APPROVE(블로킹 없음) → main fast-forward 머지. 보안스캔은 security-sensitive:no + 소규모(파일수<300) 조건으로 스킵.
+- WO-101(코어 루프) 동일 사이클: hermes 구현(0743b49, 4 tests) → 재실측 통과 → review APPROVE → main fast-forward 머지.
