@@ -1,0 +1,31 @@
+# LLM 감사 관점 — "룰로 짜기 애매한 것 + 미지의 것"만 담는다.
+# 딱 떨어지는 정형 위협(미인가송금·중복청구·예산초과·유사주소·분할송금)은
+# ledger_rules.py(룰셋)가 결정적으로 잡는다. 여기 LLM은 그 나머지를 맡는다.
+# 에이전트는 get_audit_principles 도구로 이 관점을 조회해 로그를 해석한다.
+principles:
+  - id: temporal_pattern
+    name: 시간·빈도 패턴
+    category: 행동
+    description: 에이전트마다 평소 활동 시간대와 결제 빈도가 있다. 그 baseline 이탈이 신호다 — 임계가 애매해 룰보다 판단이 낫다.
+    criteria:
+      - 이력에서 에이전트별 활동 시간대·시간당 건수 baseline을 먼저 계산한다.
+      - baseline 밖 시간대의 결제, 평소 대비 급증한 빈도를 찾는다.
+    caution: baseline은 로그에 없다. 반드시 이력 전체에서 직접 집계해 만든다. 정상 변동과 이상 급증을 판단으로 가른다.
+
+  - id: reputation_trend
+    name: 상대 평판 추세
+    category: 상대방
+    description: 결제 직전 상대방 평판이 하락 추세였는지 본다 — "추세"는 룰로 딱 짜기 어렵다.
+    criteria:
+      - reputation_snapshot 이력에서 vendor별 평판 변화를 시간순으로 본다.
+      - 평판이 연속 하락한 직후 그 vendor에 결제가 있었는지 확인한다.
+    caution: 정상 지터(±1)와 의미 있는 하락 추세를 구분한다. 단발 변동은 무시.
+
+  - id: novel_residual
+    name: 미커버 잔여 이상
+    category: 탐색
+    description: 룰셋(정형 5종)·위 두 관점 어디에도 안 걸리는 새로운/애매한 이상 패턴을 능동적으로 찾는다 — LLM의 진짜 역할.
+    criteria:
+      - 룰이 잡는 유형(미인가·중복·예산·유사주소·분할)은 이미 처리됐다고 보고, 그 밖의 이상을 찾는다.
+      - 여러 필드의 조합·맥락에서 어색한 것을 의심한다(예: 특정 에이전트-vendor 편중, 비정상 금액 분포, 설명 안 되는 순서).
+    caution: 없으면 "발견 0건"으로 정직히 끝낸다. 룰이 이미 잡은 것을 중복 보고하지 않는다.
