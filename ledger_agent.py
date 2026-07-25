@@ -22,13 +22,13 @@ from core import OLLAMA_MODEL, ROOT, _safe_path, agent_loop, make_client
 MAX_ROWS = 100
 
 
-def _load_prompt() -> str:
-    """Read the prompt body, excluding its Markdown title line."""
-    lines = (ROOT / "prompts/ledger_analyst.md").read_text(encoding="utf-8").splitlines()
+def _load_prompt(rel_path: str) -> str:
+    """Read a prompt body, excluding its Markdown title line."""
+    lines = (ROOT / rel_path).read_text(encoding="utf-8").splitlines()
     return "\n".join(lines[1:]).strip()
 
 
-SYSTEM_PROMPT = _load_prompt()
+SYSTEM_PROMPT = _load_prompt("prompts/ledger_analyst.md")
 
 
 def _row(event: dict) -> str:
@@ -265,6 +265,87 @@ TOOL_DECLARATIONS = [
 ]
 
 
+# 관점별 집중 지시 — "전부 다 봐"는 소형 모델이 계획을 못 세워 겉핥기로 끝난다(실측).
+# 그래서 계획(관점 순회)은 코드가 들고, LLM은 한 번에 한 관점만 판다.
+# 원칙 상세는 프롬프트에 직접 박는다 — 조회시키면 id를 틀리는 턴 낭비가 나온다(실측).
+# 정형 위협(미인가·중복·예산·유사주소·분할)은 ledger_rules.py 룰셋이 결정적으로 잡는다.
+# 여기 LLM 관점은 "룰로 짜기 애매한 것(baseline·추세) + 미지의 것"만 판단형으로 맡는다.
+LENS_QUERIES = {
+    "temporal_pattern": (
+        "먼저 ledger_overview의 에이전트×시간대 히스토그램과 count_by(\"hour\")로 baseline"
+        "(에이전트별 평소 활동 시간대·시간당 건수)을 만들어라. 그 다음 (a) 평소 활동 없는 시간대의 "
+        "결제, (b) 특정 1시간에 평소의 몇 배로 몰린 결제를 query_events(agent_id=..., date=...)로 "
+        "확인하라. 분할 송금(같은 주소 소액 다수)은 룰셋이 이미 잡으니 여기선 무시."
+    ),
+    "reputation_trend": (
+        "query_events(event_type=\"reputation_snapshot\")로 vendor별 평판 이력을 시간순으로 보고, "
+        "평판이 연속 하락한 vendor를 찾아라. 그 vendor에 하락 직후 결제가 있었는지 "
+        "query_events로 확인하라. 정상 지터(±1)는 무시하고 뚜렷한 하락 추세만."
+    ),
+    "novel_residual": (
+        "룰셋이 잡는 유형(미인가송금·중복청구·예산초과·유사주소·분할송금)은 이미 처리됐다고 보고, "
+        "그 밖의 설명 안 되는 이상을 능동적으로 찾아라. count_by(\"task_id\")·count_by(\"agent_id\") 등으로 "
+        "특정 에이전트-vendor 편중, 비정상 금액·순서를 의심하라. 없으면 '발견 0건'으로 정직히 끝내라."
+    ),
+}
+
+# 관점별 패스 전용 경량 프롬프트 — 전면 감사용 강제 프로토콜(원칙 조회 우선)은
+# 집중 패스에선 턴 낭비라 뺀다. 원칙 상세는 아래에서 직접 주입.
+AUDIT_PASS_PROMPT = _load_prompt("prompts/audit_pass.md")
+
+
+def _principle_detail(principle_id: str) -> str:
+    data = yaml.safe_load(_safe_path("knowledge/audit_principles.yaml").read_text(encoding="utf-8"))
+    for principle in data.get("principles", []):
+        if principle["id"] == principle_id:
+            return yaml.safe_dump(principle, allow_unicode=True, sort_keys=False).strip()
+    return ""
+
+
+def run_audit() -> None:
+    """하이브리드 감사 — ① 룰셋(결정적)으로 정형 위협을 즉시 잡고,
+    ② LLM 판단형 관점으로 baseline·추세·미지의 것을 훑어 취합한다.
+    """
+    import ledger_rules
+
+    # ① 룰셋 — 정형 5종 결정적 감사 (미인가·중복·예산·유사주소·분할)
+    rule_findings = ledger_rules.run_rules()
+    print(f"\n{'=' * 60}\n🧾 1부 · 룰셋 감사 (결정적) — 발견 {len(rule_findings)}건\n{'=' * 60}")
+    for f in sorted(rule_findings, key=lambda f: f["rule"]):
+        print(f"[{f['rule']}] {f['name']} — {f['evidence']}")
+
+    # ② LLM — 판단형 관점 (룰로 짜기 애매한 것 + 미지의 것)
+    client = make_client("ollama")
+    reports: list[tuple[str, str]] = []
+    for i, (lens, query) in enumerate(LENS_QUERIES.items(), start=1):
+        print(f"\n{'─' * 60}\n📌 LLM 패스 {i}/{len(LENS_QUERIES)} · {lens}\n{'─' * 60}")
+        prompt = f"감사 관점(이것만 본다):\n{_principle_detail(lens)}\n\n지시:\n{query}"
+        contents = [{"role": "user", "content": prompt}]
+        # 한 패스가 일시 API 에러(503 등)로 죽어도 나머지 패스·룰셋 결과는 보존한다.
+        try:
+            answer = agent_loop(
+                client,
+                contents,
+                system_prompt=AUDIT_PASS_PROMPT,
+                tool_declarations=TOOL_DECLARATIONS,
+                tool_impls=TOOL_IMPLS,
+                backend="ollama",
+            )
+        except Exception as e:  # noqa: BLE001 — 일시 장애로 전체 감사를 중단시키지 않는다
+            answer = f"⚠️ 패스 실패({type(e).__name__}): {e} — 이 관점만 건너뜀, 재실행 권장"
+        reports.append((lens, answer))
+        print(f"\n▶ {lens} 결과:\n{answer}")
+
+    print(f"\n{'=' * 60}\n🔎 통합 감사 보고\n{'=' * 60}")
+    print(f"\n🧾 룰셋(결정적) {len(rule_findings)}건:")
+    for f in sorted(rule_findings, key=lambda f: f["rule"]):
+        print(f"  [{f['rule']}] {f['name']} ({', '.join(f['event_ids'][:3])})")
+    print(f"\n🧠 LLM 판단형 {len(reports)}관점:")
+    for lens, answer in reports:
+        print(f"\n### {lens}\n{answer}")
+    print("⚠️ 본 보고는 합성 로그 기반 학습용 분석이며 실제 사고 판정이 아니다.")
+
+
 def run_once(query: str) -> None:
     """Run a single question through the local model and injected audit tools."""
     client = make_client("ollama")
@@ -316,4 +397,4 @@ if __name__ == "__main__":
         print(f"💬 질문: {query}\n")
         run_once(query)
     else:
-        print("전체 감사는 WO-105에서 구현 예정 — 지금은 --repl 또는 질의 인자를 쓰세요")
+        run_audit()
