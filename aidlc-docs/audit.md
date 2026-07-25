@@ -12,3 +12,4 @@
 - fleet 레인 기동(hermes-log_analyze_llm_prac, review-log_analyze_llm_prac) + 워크트리(`../log_analyze_llm_prac-hermes`, wo/100). WO-100 hermes 구현(커밋 2089fae) → 오케스트레이터 완료기준 재실측 통과 → review(codex sol) APPROVE(블로킹 없음) → main fast-forward 머지. 보안스캔은 security-sensitive:no + 소규모(파일수<300) 조건으로 스킵.
 - WO-101(코어 루프) 동일 사이클: hermes 구현(0743b49, 4 tests) → 재실측 통과 → review APPROVE → main fast-forward 머지.
 - WO-102(스키마+생성기+저장계층) 동일 사이클: hermes 구현(84f228b, 이벤트 275건·9 tests) → 재실측 통과(재현성 diff 0) → review APPROVE(2회 독립 실행 해시 일치, 은닉 이상 8종 raw 근거 직접 재계산 확인) → main fast-forward 머지. 다음은 WO-103(룰셋) — G2 게이트(LLM 진입 전 사용자 확인) 대상.
+- WO-103(룰셋 5종): hermes 구현(a84b920) → 재실측(15 tests, 실데이터 검출 5건 전부 스펙 기대값과 정확 일치) → review BLOCK(docstring의 "코드=정형위협/LLM=평소대비추세미지" 역할분담 취지가 이식 과정에서 누락 — 설계 결정 2 위반) → hermes 재작업(c7c23fa, docstring만 수정) → review 재확인 APPROVE → main fast-forward 머지. **게이트 G2 도달 — WO-104(LLM) 진행은 사용자 승인 대기.**
