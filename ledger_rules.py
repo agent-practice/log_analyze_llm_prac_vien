@@ -1,7 +1,9 @@
 """Deterministic checks for structured payment-event patterns.
 
-This module reads raw records through the storage layer and returns findings;
-it never modifies persisted data.
+Structured threats are handled immediately and reliably by code. Baseline
+comparisons, trends, and unknown patterns are handled by an LLM elsewhere.
+This module reads raw records through ``store`` from JSONL files, returns
+findings, and never modifies persisted data.
 """
 
 from collections import defaultdict
