@@ -1,17 +1,17 @@
-# WO-102: 스키마 확정 + 합성 원장 생성기 + 저장 계층 — store.py + scripts/build_ledger.py + tests/test_build_ledger.py
+# WO-003: 스키마 확정 + 합성 원장 생성기 + 저장 계층 — store.py + scripts/build_ledger.py + tests/test_build_ledger.py
 상태: 대기
 작성: Fable / 실행: hermes
-워크트리 게이트: `wo/102` 브랜치 (README 규칙)
+워크트리 게이트: `wo/003` 브랜치 (README 규칙)
 
 ## 목표
 판정 없는 raw 결제 원장을 시드 고정으로 재현 생성한다. 저장 계층 `store.py`(JSONL+JSON),
 생성기 `scripts/build_ledger.py`(seed 42, 정상 트래픽 약 300건 + 이상 8종 각 1회 은닉),
 검증 `tests/test_build_ledger.py` — 이 3파일이 전부다. 범위·완료 기준의 원본은
-`aidlc-docs/inception/work-units.md`의 WO-102 섹션이고, 모듈 계약의 원본은
-`aidlc-docs/inception/application-design.md` §3 "store.py (WO-102)" / "scripts/build_ledger.py
-(WO-102)"이다. 필드 정의·"판정 없는 로그" 원칙의 단일 명세는 `docs/agent-ledger-schema.md`
-(WO-100에서 이식 완료)다. 설계는 이미 확정 — 이 WO는 그 계약을 코드로 옮기는 작업이며,
-새 설계 판단을 하지 않는다. 여기서 만든 산출물이 WO-103(룰)·WO-104(LLM 감사)의 입력이 된다.
+`aidlc-docs/inception/work-units.md`의 WO-003 섹션이고, 모듈 계약의 원본은
+`aidlc-docs/inception/application-design.md` §3 "store.py (WO-003)" / "scripts/build_ledger.py
+(WO-003)"이다. 필드 정의·"판정 없는 로그" 원칙의 단일 명세는 `docs/agent-ledger-schema.md`
+(WO-001에서 이식 완료)다. 설계는 이미 확정 — 이 WO는 그 계약을 코드로 옮기는 작업이며,
+새 설계 판단을 하지 않는다. 여기서 만든 산출물이 WO-004(룰)·WO-005(LLM 감사)의 입력이 된다.
 
 ## 설계 결정 (변경 금지)
 1. **store.py 공개 계약 고정** — 아래 3함수 시그니처를 그대로 구현한다. 이름·반환형 변경 금지:
@@ -53,19 +53,19 @@
    이 외 필드 추가 금지. 이벤트는 ts 오름차순 정렬 후 event_id 일련번호 부여 →
    `store.save_ledger(events, vendors)` 호출로 저장.
 6. **산출물은 커밋 대상 (Q3)** — `data/ledger/agent_ledger.jsonl`·`vendor_registry.json`을
-   생성해 커밋한다. WO-100의 `data/ledger/.gitkeep`은 유지, `.gitignore`에 data/ledger
-   패턴 추가 금지(WO-100에서 이미 지켜짐).
+   생성해 커밋한다. WO-001의 `data/ledger/.gitkeep`은 유지, `.gitignore`에 data/ledger
+   패턴 추가 금지(WO-001에서 이미 지켜짐).
 7. **이 WO는 3파일만** — store.py + scripts/build_ledger.py + tests/test_build_ledger.py.
-   core.py 수정 금지(WO-101 완료·머지됨), ledger_rules.py / ledger_agent.py / prompts/ /
-   knowledge/ 내용물은 각각 WO-103/104 소관이므로 작성 금지.
+   core.py 수정 금지(WO-002 완료·머지됨), ledger_rules.py / ledger_agent.py / prompts/ /
+   knowledge/ 내용물은 각각 WO-004/104 소관이므로 작성 금지.
 8. **테스트는 LLM·네트워크 완전 불필요** — Ollama 미기동 환경에서도 전부 통과해야 한다.
 
 ## 컨텍스트 (필독 파일)
-- `aidlc-docs/inception/work-units.md` — WO-102 범위·완료 기준 원본
+- `aidlc-docs/inception/work-units.md` — WO-003 범위·완료 기준 원본
 - `aidlc-docs/inception/application-design.md` — §3 store.py/build_ledger.py 계약, §5 데이터 흐름
 - `aidlc-docs/inception/open-questions.md` — Q1(JSONL+JSON 확정)·Q3(산출물 커밋 확정) 근거
 - `docs/agent-ledger-schema.md` — 필드 정의·event_type 목록·"판정 없는 로그" 원칙·은닉 8종
-  시나리오의 단일 명세 (WO-100에서 store.py/JSONL 기준으로 이식 완료)
+  시나리오의 단일 명세 (WO-001에서 store.py/JSONL 기준으로 이식 완료)
 - `/Users/vien/projects/agent-101/scripts/build_ledger.py` — 참고 원본. 배역(vendor 4·agent 3
   프로필)·정상 트래픽·이상 8종 배치를 이식하되, `import mongo_store`와 MongoDB 저장·출력
   문구는 이식 금지(store 호출·파일 경로 출력으로 교체)
@@ -114,7 +114,7 @@
    data/ledger/vendor_registry.json` 무히트,
    ledger_rules.py·ledger_agent.py 부재 확인, core.py 무변경 확인,
    `git status --porcelain aidlc-docs/` 출력 없음 확인.
-6. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/102에만)
+6. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/003에만)
 
 ## 완료 기준
 - [ ] `.venv/bin/pytest` 전부 통과 — LLM·네트워크·Ollama 기동 불필요
@@ -137,7 +137,7 @@
 - [ ] core.py 무변경(커밋 diff에 미포함), ledger_rules.py·ledger_agent.py 미존재
 - [ ] `git status --porcelain aidlc-docs/` 출력 없음 — aidlc-docs 무변경
 - [ ] requirements.txt·.env.example·.gitignore 무변경 (의존성·env 키·ignore 패턴 추가 없음)
-- [ ] 전 스위트 그린, wo/102에만 커밋
+- [ ] 전 스위트 그린, wo/003에만 커밋
 
 ## 금지 사항
 - 절대 금지 블록 준수
@@ -150,8 +150,8 @@
   금지 (참고 구현과 동일 유지가 확정)
 - 비결정 소스 사용 금지 — `datetime.now()`/`time.time()`/`os.urandom`/`uuid`/전역 `random.*`
   함수/해시 순서 의존(set 순회). `random.Random(42)` 인스턴스 하나로만 생성
-- core.py 수정 금지 (WO-101 완료·머지됨)
-- ledger_rules.py / ledger_agent.py / prompts·knowledge 내용물 작성 금지 (각각 WO-103/104 소관)
+- core.py 수정 금지 (WO-002 완료·머지됨)
+- ledger_rules.py / ledger_agent.py / prompts·knowledge 내용물 작성 금지 (각각 WO-004/104 소관)
 - `.gitignore`에 data/ledger 패턴 추가 금지, `data/ledger/.gitkeep` 삭제 금지 (Q3 확정)
 - requirements.txt에 의존성 추가 금지, .env.example에 키 추가 금지
 - 테스트에서 LLM·네트워크 접근 금지

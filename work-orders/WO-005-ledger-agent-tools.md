@@ -1,21 +1,21 @@
-# WO-104: LLM 감사 도구 + 도메인 주입 (단건 실행까지) — ledger_agent.py + prompts/ledger_analyst.md + knowledge/audit_principles.yaml + tests/test_ledger_tools.py
+# WO-005: LLM 감사 도구 + 도메인 주입 (단건 실행까지) — ledger_agent.py + prompts/ledger_analyst.md + knowledge/audit_principles.yaml + tests/test_ledger_tools.py
 상태: 대기
 작성: Fable / 실행: hermes
-워크트리 게이트: `wo/104` 브랜치 (README 규칙)
+워크트리 게이트: `wo/005` 브랜치 (README 규칙)
 
 ## 목표
 LLM에게 줄 **손(도구 5종)** 과 **성격(시스템 프롬프트)**, **지식(감사 관점 3종)** 을 만들어
 core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까지 실행 가능하게 한다.
 `ledger_agent.py` + `prompts/ledger_analyst.md` + `knowledge/audit_principles.yaml` +
 `tests/test_ledger_tools.py` — 이 4파일(경로)이 전부다. 범위·완료 기준의 원본은
-`aidlc-docs/inception/work-units.md`의 WO-104 섹션이고, 모듈 계약의 원본은
-`aidlc-docs/inception/application-design.md` §3 "ledger_agent.py (WO-104/105)"이다.
+`aidlc-docs/inception/work-units.md`의 WO-005 섹션이고, 모듈 계약의 원본은
+`aidlc-docs/inception/application-design.md` §3 "ledger_agent.py (WO-005/105)"이다.
 설계는 이미 확정 — 이 WO는 참고 원본 `/Users/vien/projects/agent-101/ledger_agent.py`의
-해당 부분을 이식하는 작업이며, 새 설계 판단을 하지 않는다. G2 게이트(WO-103 룰 감사 결과
+해당 부분을 이식하는 작업이며, 새 설계 판단을 하지 않는다. G2 게이트(WO-004 룰 감사 결과
 사용자 승인)는 통과 완료 — 이 WO가 LLM 진입 첫 WO다.
 
 **이 WO는 "단건 실행까지"만이다** — 3관점 배치 감사(`run_audit`)·`LENS_QUERIES`·
-`AUDIT_PASS_PROMPT`·`prompts/audit_pass.md`는 전부 WO-105 소관이므로 한 줄도 작성하지 않는다.
+`AUDIT_PASS_PROMPT`·`prompts/audit_pass.md`는 전부 WO-006 소관이므로 한 줄도 작성하지 않는다.
 
 ## 설계 결정 (변경 금지)
 1. **공개 계약 고정** — `ledger_agent.py`에 아래를 그대로 구현한다. 이름·기본값·반환형 변경 금지:
@@ -50,8 +50,8 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
      (core의 agent_loop가 contents를 제자리 변형하는 계약 활용), exit/quit/빈 줄/
      EOF/KeyboardInterrupt 시 종료
    - `__main__` 라우팅: `--repl`이면 `run_repl()`, 인자 있으면 `run_once(" ".join(인자))`,
-     **인자 없으면 "전체 감사는 WO-105에서 구현 예정 — 지금은 --repl 또는 질의 인자를
-     쓰세요" 안내만 출력**(WO-105가 이 자리를 실제 `run_audit()`으로 교체할 예정)
+     **인자 없으면 "전체 감사는 WO-006에서 구현 예정 — 지금은 --repl 또는 질의 인자를
+     쓰세요" 안내만 출력**(WO-006가 이 자리를 실제 `run_audit()`으로 교체할 예정)
 2. **참고 원본 이식 + 교체 2가지** — `/Users/vien/projects/agent-101/ledger_agent.py`에서
    도구 5종·`_row`·`_load_prompt`·TOOL_DECLARATIONS·run_once·run_repl 부분만 이식한다.
    바꾸는 것은 (a) `import mongo_store` → `import store`(호출부 `mongo_store.load_*` →
@@ -72,28 +72,28 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
    `/Users/vien/projects/agent-101/knowledge/audit_principles.yaml`을 내용 동일하게 이식한다.
    관점 3종 id는 `temporal_pattern` / `reputation_trend` / `novel_residual`, 각각
    id/name/category/description/criteria/caution 구조(application-design §4 "동일 유지"
-   항목). WO-104는 이 파일을 **이식만** 한다 — 이를 소비하는 LENS_QUERIES 배치 실행
-   로직은 WO-105 소관
+   항목). WO-005는 이 파일을 **이식만** 한다 — 이를 소비하는 LENS_QUERIES 배치 실행
+   로직은 WO-006 소관
 5. **읽기 전용** — 도구는 원장을 읽기만 한다. `store.save_ledger` 호출 금지,
    `data/ledger/` 산출물 변경 금지. 지식 파일 접근은 `_safe_path` 경유(§6 경로 방어)
 6. **이 WO는 4파일(경로)만** — ledger_agent.py + prompts/ledger_analyst.md +
    knowledge/audit_principles.yaml + tests/test_ledger_tools.py.
    core.py/store.py/ledger_rules.py/scripts/build_ledger.py 수정 금지(전부 완료·머지됨).
    `LENS_QUERIES`·`AUDIT_PASS_PROMPT`·`_principle_detail`·`run_audit()`·`prompts/audit_pass.md`는
-   WO-105 소관 — 작성 금지
+   WO-006 소관 — 작성 금지
 7. **pytest는 LLM·네트워크 완전 불필요** — 도구 5종을 함수로 직접 호출해 검증하며 Ollama
    미기동 환경(CI)에서도 전부 통과해야 한다. Ollama 스모크(완료 기준 참조)는 pytest에
    넣지 말고 hermes가 로컬에서 수동 실행으로 확인한다
-8. **실데이터 기준값 (WO-102 산출물, 검증에 사용 가능)** — 이벤트 총 275건
+8. **실데이터 기준값 (WO-003 산출물, 검증에 사용 가능)** — 이벤트 총 275건
    (payment_attempt 148 / request_received 102 / transfer_attempt 13 / reputation_snapshot 12),
    기간 2026-07-12T04:10:00Z ~ 2026-07-14T21:51:12Z, 에이전트 3개
    (agt_7e33/agt_4c70/agt_0d3f), vendor 4건, charge_ref 중 2회 등장은 `inv_639`가 유일
 
 ## 컨텍스트 (필독 파일)
-- `aidlc-docs/inception/work-units.md` — WO-104 범위·완료 기준 원본 (WO-105와의 경계 포함)
+- `aidlc-docs/inception/work-units.md` — WO-005 범위·완료 기준 원본 (WO-006와의 경계 포함)
 - `aidlc-docs/inception/application-design.md` — §3 ledger_agent.py 계약, §4 차이점 표
   2행(Ollama 기본)·"동일 유지" 항목(3관점 id·도구 5종 구성·행 제한 사상), §6 에러 처리·안전
-- `aidlc-docs/inception/open-questions.md` — Q2(Ollama qwen3:14b 고정)·Q4(WO-106 제외) 확정값
+- `aidlc-docs/inception/open-questions.md` — Q2(Ollama qwen3:14b 고정)·Q4(WO-007 제외) 확정값
 - `/Users/vien/projects/agent-101/ledger_agent.py` — 참고 원본. 도구 5종·`_row`·
   `_load_prompt`·TOOL_DECLARATIONS·run_once·run_repl만 이식. LENS_QUERIES/
   AUDIT_PASS_PROMPT/_principle_detail/run_audit/BACKEND·GEMINI 관련 코드 이식 금지
@@ -102,7 +102,7 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
 - `core.py` — `agent_loop`/`make_client`/`_safe_path`/`ROOT`/`OLLAMA_MODEL` 계약
   (수정 금지, 사용만. contents 제자리 변형 = REPL 멀티턴의 근거)
 - `store.py` — `load_events()`(ts 오름차순)/`load_vendors()` 계약 (수정 금지, 사용만)
-- `data/ledger/agent_ledger.jsonl`(275건)·`vendor_registry.json`(4건) — WO-102 산출물, 읽기 전용
+- `data/ledger/agent_ledger.jsonl`(275건)·`vendor_registry.json`(4건) — WO-003 산출물, 읽기 전용
 - `docs/agent-ledger-schema.md` — 필드 정의·event_type 4종 (`_row`·도구가 읽는 키의 명세)
 - `.agent/work-orders/README.md` — 절대 금지 블록 + 게이트 규칙
 
@@ -115,9 +115,9 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
    도구 5종 → `TOOL_IMPLS` → `TOOL_DECLARATIONS`(참고 원본의 description 문구 유지 —
    "분석 시작 전 반드시 먼저 호출"·"행을 직접 세지 말고 반드시 이 도구로 집계" 등 유도
    문구 포함) → `run_once` → `run_repl` → `__main__` 라우팅(설계 결정 1의 3분기,
-   무인자 시 WO-105 안내 문구) 순.
+   무인자 시 WO-006 안내 문구) 순.
 3. 손실행 확인(LLM 무관): `.venv/bin/python -c` 수준으로 도구 5종을 직접 호출해 출력 형태
-   확인, `.venv/bin/python ledger_agent.py` 무인자 실행 시 WO-105 안내 문구만 출력되는지 확인.
+   확인, `.venv/bin/python ledger_agent.py` 무인자 실행 시 WO-006 안내 문구만 출력되는지 확인.
 4. `tests/test_ledger_tools.py` 작성 — 도구 5종을 LLM 없이 직접 호출(실데이터 275건/vendor
    4건 사용), 검증 6그룹:
    1) `ledger_overview()` — 반환 문자열에 기간(2026-07-12·2026-07-14와 총 275건)·유형별
@@ -152,7 +152,7 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
    도구 호출 로그(🔧 턴 N | 도구명(인자))가 보이고 에러/빈 응답 없이 완주하는지 확인
    (내용 품질은 판정하지 않음). `--repl`도 1문답 후 exit로 종료 확인. TURN_LOG에 실행
    커맨드·관찰 결과 기재.
-7. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/104에만)
+7. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/005에만)
 
 ## 완료 기준
 - [ ] `.venv/bin/pytest` 전부 통과 — LLM·네트워크·Ollama 기동 불필요 (CI 조건.
@@ -170,7 +170,7 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
 - [ ] 계약 준수: MAX_ROWS=100·도구 5종 시그니처·`_row` 포맷·run_once("🔎 원장 감사 보고"
       헤더)·run_repl(멀티턴 contents 유지, exit/quit/빈줄 종료)이 설계 결정 1과 일치,
       데이터 접근은 store.load_events()/load_vendors() 경유, 지식 파일은 `_safe_path` 경유
-- [ ] `__main__` 무인자 실행 시 run_audit 대신 "전체 감사는 WO-105에서 구현 예정 — 지금은
+- [ ] `__main__` 무인자 실행 시 run_audit 대신 "전체 감사는 WO-006에서 구현 예정 — 지금은
       --repl 또는 질의 인자를 쓰세요" 안내만 출력됨
 - [ ] `prompts/ledger_analyst.md`·`knowledge/audit_principles.yaml` 참고 원본과 내용 동일
       (관점 3종 id·강제 프로토콜·caution 문구 유지)
@@ -181,20 +181,20 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
 - [ ] `grep -iE "gemini|genai|openai|anthropic|api_key|LEDGER_BACKEND" ledger_agent.py`
       무히트(exit 1) — Ollama 고정(Q2·Q4)
 - [ ] `grep -E "LENS_QUERIES|AUDIT_PASS_PROMPT|run_audit|_principle_detail" ledger_agent.py
-      tests/test_ledger_tools.py` 무히트(exit 1) — WO-105 범위 침범 없음,
+      tests/test_ledger_tools.py` 무히트(exit 1) — WO-006 범위 침범 없음,
       `prompts/audit_pass.md` 미존재
 - [ ] `git status --porcelain data/ledger/` 출력 없음 — 산출물 무변경(읽기 전용 준수)
 - [ ] core.py·store.py·ledger_rules.py·scripts/build_ledger.py 무변경(커밋 diff에 미포함)
 - [ ] `git status --porcelain aidlc-docs/` 출력 없음 — aidlc-docs 무변경
 - [ ] requirements.txt·.env.example·.gitignore 무변경 (PyYAML·ollama 이미 있음 —
       의존성·env 키·ignore 패턴 추가 없음)
-- [ ] 전 스위트 그린, wo/104에만 커밋
+- [ ] 전 스위트 그린, wo/005에만 커밋
 
 ## 금지 사항
 - 절대 금지 블록 준수
 - `aidlc-docs/` 하위 일체 수정 금지 (aidlc-state.md 포함 — 오케스트레이터 관리)
 - `LENS_QUERIES`·`AUDIT_PASS_PROMPT`·`_principle_detail`·`run_audit()`·`prompts/audit_pass.md`
-  작성 금지 — 3관점 배치 감사는 WO-105 소관. `__main__` 무인자 분기는 안내 문구만
+  작성 금지 — 3관점 배치 감사는 WO-006 소관. `__main__` 무인자 분기는 안내 문구만
 - 참고 원본의 `BACKEND = os.getenv("LEDGER_BACKEND", ...)`·`GEMINI_MODEL`·`MODEL_HINT` 등
   백엔드 분기·유료 API 코드 이식 금지 (Q2·Q4 확정 — `make_client("ollama")` 고정)
 - 참고 원본의 `import mongo_store`·MongoDB 표기 이식 금지 — store 교체가 유일한 저장 변경
@@ -205,7 +205,7 @@ core에 주입하고, 단건 질의(`run_once`)와 대화형 REPL(`run_repl`)까
 - pytest에 Ollama/LLM/네트워크 의존 테스트 삽입 금지 — 스모크는 수동 확인 전용
 - requirements.txt에 의존성 추가 금지, .env.example에 키 추가 금지
 
-security-sensitive: no — WO-102가 만든 고정 시드 합성 가짜 원장(허구 주소·금액·평판)을
+security-sensitive: no — WO-003가 만든 고정 시드 합성 가짜 원장(허구 주소·금액·평판)을
 읽기 전용으로 요약·조회·집계하는 도구와 프롬프트·지식 텍스트, LLM 없는 함수 단위 테스트만
 작성한다. 실 API 키·자격증명·PII·실결제가 전혀 없고, LLM 호출도 로컬 Ollama뿐이라 외부
 네트워크 전송이 없으며 산출물 데이터도 변경하지 않는다.
