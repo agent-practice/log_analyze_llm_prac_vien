@@ -66,4 +66,4 @@ The local qwen3:14b does not catch every hidden anomaly in the LLM-lens portion 
 - **Methodology: AI-DLC (Inception docs) + fleet (tmux hermes-implements / codex-reviews lanes)** — spec approval gates and a per-work-order implement → verify → review → merge cycle, applied deliberately as a learning exercise. Progress log lives in [`aidlc-docs/`](aidlc-docs/), work orders in [`work-orders/`](work-orders/).
 
 ## Roadmap
-See [`docs/ROADMAP.md`](docs/ROADMAP.md) — WO-100 through WO-105 (MVP) complete; WO-106 (paid-API backend adapter + detection scoring script) is confirmed out of scope.
+See [`docs/ROADMAP.md`](docs/ROADMAP.md) — WO-001 through WO-006 (MVP) complete; WO-007 (paid-API backend adapter + detection scoring script) is confirmed out of scope.

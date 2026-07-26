@@ -1,13 +1,13 @@
-# WO-101: 도메인 무관 코어 루프 — core.py + tests/test_core.py
+# WO-002: 도메인 무관 코어 루프 — core.py + tests/test_core.py
 상태: 대기
 작성: Fable / 실행: hermes
-워크트리 게이트: `wo/101` 브랜치 (README 규칙)
+워크트리 게이트: `wo/002` 브랜치 (README 규칙)
 
 ## 목표
 에이전트의 심장 — LLM 호출→도구 실행→이력 추가→반복 루프 — 를 도메인 무관 모듈
 `core.py`로 구현하고, LLM 없이 가짜 클라이언트로 검증하는 `tests/test_core.py`를 작성한다.
-범위·완료 기준의 원본은 `aidlc-docs/inception/work-units.md`의 WO-101 섹션이고, 모듈 계약의
-원본은 `aidlc-docs/inception/application-design.md` §3 "core.py (WO-101)"이다. 설계는 이미
+범위·완료 기준의 원본은 `aidlc-docs/inception/work-units.md`의 WO-002 섹션이고, 모듈 계약의
+원본은 `aidlc-docs/inception/application-design.md` §3 "core.py (WO-002)"이다. 설계는 이미
 확정 — 이 WO는 그 계약을 코드로 옮기는 작업이며, 새 설계 판단을 하지 않는다.
 
 ## 설계 결정 (변경 금지)
@@ -23,11 +23,11 @@
 2. **ollama 백엔드만 실구현 (Q2·Q4 확정)** — `backend` 파라미터 자리는 계약대로 남기되,
    다른 백엔드 분기 코드는 한 줄도 작성 금지. 참고 원본
    `/Users/vien/projects/agent-101/core.py`에는 `_gemini_loop` / `GEMINI_MODEL` /
-   `GEMINI_API_KEY` / `google.genai` 등 유료 API 코드(WO-106 범위)가 섞여 있다 —
-   WO-106은 범위 제외 확정(open-questions Q4)이므로 그 부분은 가져오지 말 것.
+   `GEMINI_API_KEY` / `google.genai` 등 유료 API 코드(WO-007 범위)가 섞여 있다 —
+   WO-007은 범위 제외 확정(open-questions Q4)이므로 그 부분은 가져오지 말 것.
 3. **도메인 무관** — core.py에 원장/감사/벤더 등 도메인 참조가 전무해야 한다.
    `grep -i "ledger\|audit\|vendor" core.py` 무히트가 완료 기준이다. 도구·프롬프트는
-   이후 WO-104가 주입한다("같은 심장, 다른 도메인").
+   이후 WO-005가 주입한다("같은 심장, 다른 도메인").
 4. **루프 동작 계약** (참고 구현과 동일 유지):
    - `contents`(대화 이력)를 제자리 변형한다 — 호출자가 이어받아 멀티턴 가능.
      system 메시지는 contents에 넣지 않고 내부 messages 앞에만 붙인다.
@@ -39,17 +39,17 @@
 5. **환경 변수** — `OLLAMA_HOST`(기본 http://localhost:11434), `OLLAMA_MODEL`(기본 qwen3:14b)을
    python-dotenv로 로드. `.env.example`의 2키 외 새 env 키 추가 금지.
 6. **이 WO는 core.py + tests/test_core.py 2파일만** — store.py / ledger_rules.py /
-   ledger_agent.py / scripts/build_ledger.py는 각각 WO-102/103/104/105 소관이며 아직 없다.
+   ledger_agent.py / scripts/build_ledger.py는 각각 WO-003/103/104/105 소관이며 아직 없다.
    생성·작성 금지.
 7. **테스트는 LLM·네트워크 완전 불필요** — 가짜 클라이언트(스크립트된 응답 시퀀스)로만
    검증한다. Ollama 미기동 환경에서도 전부 통과해야 한다.
 
 ## 컨텍스트 (필독 파일)
-- `aidlc-docs/inception/work-units.md` — WO-101 범위·완료 기준 원본
+- `aidlc-docs/inception/work-units.md` — WO-002 범위·완료 기준 원본
 - `aidlc-docs/inception/application-design.md` — §3 core.py 모듈 계약, §6 에러 처리·안전
-- `aidlc-docs/inception/open-questions.md` — Q2(Ollama qwen3:14b 고정)·Q4(WO-106 제외) 확정값
+- `aidlc-docs/inception/open-questions.md` — Q2(Ollama qwen3:14b 고정)·Q4(WO-007 제외) 확정값
 - `/Users/vien/projects/agent-101/core.py` — 참고 원본. ollama 경로만 이식할 것.
-  `_gemini_loop`과 gemini 관련 상수·분기(WO-106 범위)는 이식 금지
+  `_gemini_loop`과 gemini 관련 상수·분기(WO-007 범위)는 이식 금지
 - `.env.example`, `requirements.txt` — 이미 확정된 env 키 2종·의존성 4종 (추가 금지)
 - `.agent/work-orders/README.md` — 절대 금지 블록 + 게이트 규칙
 
@@ -75,7 +75,7 @@
    `grep -iE "gemini|genai|openai|anthropic|api_key" core.py` 무히트,
    store.py·ledger_rules.py·ledger_agent.py·scripts/build_ledger.py 부재 확인,
    `git status --porcelain aidlc-docs/` 출력 없음 확인.
-4. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/101에만)
+4. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/002에만)
 
 ## 완료 기준
 - [ ] `.venv/bin/pytest tests/test_core.py` 전부 통과 — LLM·네트워크·Ollama 기동 불필요
@@ -94,16 +94,16 @@
       scripts/build_ledger.py 전부 미존재
 - [ ] `git status --porcelain aidlc-docs/` 출력 없음 — aidlc-docs 무변경
 - [ ] requirements.txt·.env.example 무변경 (의존성·env 키 추가 없음)
-- [ ] 전 스위트 그린, wo/101에만 커밋
+- [ ] 전 스위트 그린, wo/002에만 커밋
 
 ## 금지 사항
 - 절대 금지 블록 준수
 - `aidlc-docs/` 하위 일체 수정 금지 (aidlc-state.md 포함 — 오케스트레이터 관리)
 - gemini/유료 API 등 타 백엔드 분기 코드 작성·이식 금지 — 참고 원본의 `_gemini_loop`,
-  `GEMINI_MODEL`, `GEMINI_API_KEY`, `google.genai` 관련 코드 일체 (WO-106 범위 제외 확정, Q4)
+  `GEMINI_MODEL`, `GEMINI_API_KEY`, `google.genai` 관련 코드 일체 (WO-007 범위 제외 확정, Q4)
 - core.py에 도메인 코드(원장/감사/벤더/스키마 지식) 혼입 금지
 - store.py / ledger_rules.py / ledger_agent.py / scripts/build_ledger.py 생성·작성 금지
-  (각각 WO-102/103/104/105 소관)
+  (각각 WO-003/103/104/105 소관)
 - 명세 외 공개 함수 추가 금지 (참고 원본의 `extract_tool_calls` 등 계약 밖 함수 포함 —
   필요해지면 해당 WO에서 다룬다)
 - 시그니처·상수(MAX_TURNS=15 등)·성공/실패 dict 포맷 임의 변경 금지

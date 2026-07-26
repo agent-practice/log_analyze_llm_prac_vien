@@ -1,21 +1,21 @@
-# WO-105: 3관점 독립 패스 + 통합 감사 보고 (MVP 완성) — ledger_agent.py + prompts/audit_pass.md + tests/test_ledger_agent_run_audit.py
+# WO-006: 3관점 독립 패스 + 통합 감사 보고 (MVP 완성) — ledger_agent.py + prompts/audit_pass.md + tests/test_ledger_agent_run_audit.py
 상태: 대기
 작성: Fable / 실행: hermes
-워크트리 게이트: `wo/105` 브랜치 (README 규칙)
+워크트리 게이트: `wo/006` 브랜치 (README 규칙)
 
 ## 목표
 룰셋 5종 결과(1부)와 LLM 3관점 독립 패스 결과(2부)를 하나의 통합 감사 보고로 묶는
 `run_audit()`을 완성해, `.venv/bin/python ledger_agent.py` 무인자 1커맨드로 전체 감사가
 완주되게 한다. `ledger_agent.py`(추가만) + `prompts/audit_pass.md`(신규) +
 `tests/test_ledger_agent_run_audit.py`(신규) — 이 3파일(경로)이 전부다. 범위·완료 기준의
-원본은 `aidlc-docs/inception/work-units.md`의 WO-105 섹션이고, 모듈 계약의 원본은
-`aidlc-docs/inception/application-design.md` §3 "ledger_agent.py (WO-104/105)"의 WO-105 몫
+원본은 `aidlc-docs/inception/work-units.md`의 WO-006 섹션이고, 모듈 계약의 원본은
+`aidlc-docs/inception/application-design.md` §3 "ledger_agent.py (WO-005/105)"의 WO-006 몫
 (`LENS_QUERIES`/`run_audit`)이다. 설계는 이미 확정 — 이 WO는 참고 원본
 `/Users/vien/projects/agent-101/ledger_agent.py`의 해당 부분을 이식하는 작업이며,
 새 설계 판단을 하지 않는다.
 
 **이 WO 완료가 MVP 완성이자 두 번째 G2 유사 체크포인트(사용자 데모 확인)다** —
-WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완료 후 오케스트레이터가
+WO-007은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완료 후 오케스트레이터가
 `.venv/bin/python ledger_agent.py` 실행 결과(1부 룰 5건 + 2부 3관점 + 통합 보고)를
 사용자에게 직접 보여주고 확인받는 것으로 MVP를 종료한다.
 
@@ -56,9 +56,9 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
         패스마다 `"▶ {lens} 결과:"`로 결과 즉시 출력하고 `reports` 리스트에 (lens, answer) 축적
      4) 마지막에 `"🔎 통합 감사 보고"` 헤더로 룰셋 요약(`[rule] name (event_ids 앞 3개)`) +
         `"🧠 LLM 판단형 3관점:"` 아래 `### {lens}` 별 결과 전부 출력. **맨 끝에 학습용
-        면책 문구 1줄 추가**(참고 원본에는 없음 — work-units WO-105 범위가 요구):
+        면책 문구 1줄 추가**(참고 원본에는 없음 — work-units WO-006 범위가 요구):
         `⚠️ 본 보고는 합성 로그 기반 학습용 분석이며 실제 사고 판정이 아니다.`
-   - `__main__` 무인자 분기 교체 — 기존 "전체 감사는 WO-105에서 구현 예정 — 지금은 --repl
+   - `__main__` 무인자 분기 교체 — 기존 "전체 감사는 WO-006에서 구현 예정 — 지금은 --repl
      또는 질의 인자를 쓰세요" 안내 문구를 **제거**하고 `run_audit()` 호출로 교체.
      `--repl` 분기·질의 인자 분기·시작 배너(`OLLAMA_MODEL` 표기)는 그대로 유지
 2. **참고 원본 이식 + 교체 2가지** — `/Users/vien/projects/agent-101/ledger_agent.py`의
@@ -96,13 +96,13 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
    `core.agent_loop`가 FakeClient와 함께 실제로 돈다. Ollama 스모크는 pytest에 넣지 말고
    hermes가 수동 실행으로 확인한다
 7. **실데이터 기준값 (검증에 사용 가능)** — `run_rules()`는 실데이터에서 정확히 5건 검출
-   (R-02/R-04/R-06/R-07/R-08 각 1건, WO-103에서 확정·스냅샷 고정됨). 패스 순서는
+   (R-02/R-04/R-06/R-07/R-08 각 1건, WO-004에서 확정·스냅샷 고정됨). 패스 순서는
    temporal_pattern → reputation_trend → novel_residual. 도구 요청 없는 FakeClient 응답이면
    패스당 chat 호출 1회이므로, 응답 스크립트 [텍스트, 예외, 텍스트]로 두 번째 패스
    (reputation_trend)만 정확히 실패시킬 수 있다
 
 ## 컨텍스트 (필독 파일)
-- `aidlc-docs/inception/work-units.md` — WO-105 범위·완료 기준 원본 (WO-106 제외 확정 포함)
+- `aidlc-docs/inception/work-units.md` — WO-006 범위·완료 기준 원본 (WO-007 제외 확정 포함)
 - `aidlc-docs/inception/application-design.md` — §3 ledger_agent.py 계약(LENS_QUERIES/run_audit),
   §4 차이점 표 2행(Ollama 고정)·6행(audit_pass.md 파일 분리)·"동일 유지" 항목(관점별 독립
   패스 격리), §5 데이터 흐름, §6 에러 처리(패스 레벨 격리)
@@ -154,8 +154,8 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
 5. 검증 실행: `.venv/bin/pytest` 전체 통과(기존 4개 테스트 파일 포함, Ollama 미기동 상태),
    `grep -iE "gemini|genai|openai|anthropic|api_key|LEDGER_BACKEND" ledger_agent.py` 무히트,
    `grep -E "MODEL_HINT|^BACKEND" ledger_agent.py` 무히트,
-   `grep -n "WO-105에서 구현 예정" ledger_agent.py` 무히트(안내 문구 제거 확인),
-   `git diff wo/105 대비 ledger_agent.py`에서 도구 5종·_row·MAX_ROWS·TOOL_IMPLS·
+   `grep -n "WO-006에서 구현 예정" ledger_agent.py` 무히트(안내 문구 제거 확인),
+   `git diff wo/006 대비 ledger_agent.py`에서 도구 5종·_row·MAX_ROWS·TOOL_IMPLS·
    TOOL_DECLARATIONS·run_once·run_repl 본문 무변경 확인(허용 변경 3곳만),
    `git status --porcelain data/ledger/ aidlc-docs/` 출력 없음,
    core.py·store.py·ledger_rules.py·scripts/build_ledger.py·prompts/ledger_analyst.md·
@@ -167,7 +167,7 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
    무발견 시 "발견: 0건"으로 끝나는지 관찰 기록(탐지 성공 자체는 로컬 모델 비결정성상
    강제하지 않음 — review 레인은 도구 호출 로그로 탐사 과정을 확인).
    `--repl`·단건 질의 경로가 기존대로 동작하는지 1회씩 확인. TURN_LOG에 커맨드·관찰 기재.
-7. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/105에만)
+7. 전 스위트 그린 + TURN_LOG(Commands 전수 기재) + 상태 `검증 대기` (커밋은 wo/006에만)
 
 ## 완료 기준
 - [ ] `.venv/bin/pytest` 전부 통과 — LLM·네트워크·Ollama 기동 불필요 (CI 조건.
@@ -184,7 +184,7 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
       (룰 중복 회피 지시 포함, 창작·수정 없음), `_principle_detail` 동작 동일(미존재 id → ""),
       run_audit 출력 헤더·형식("1부 · 룰셋 감사"/"📌 LLM 패스 i/3"/"통합 감사 보고")이
       설계 결정 1과 일치, client는 패스 간 재사용 1개, contents는 패스마다 독립
-- [ ] `__main__` 무인자 실행이 `run_audit()` 호출로 교체되고 "WO-105에서 구현 예정" 문구
+- [ ] `__main__` 무인자 실행이 `run_audit()` 호출로 교체되고 "WO-006에서 구현 예정" 문구
       제거(`grep` 무히트), `--repl`·질의 인자 분기 무변경
 - [ ] 기존 코드 동결 준수: 도구 5종·`_row`·MAX_ROWS·TOOL_IMPLS·TOOL_DECLARATIONS·
       run_once·run_repl diff 없음 — 허용 변경은 `_load_prompt` 일반화·`__main__` 무인자
@@ -199,7 +199,7 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
       knowledge/audit_principles.yaml·tests/test_ledger_tools.py 무변경(커밋 diff에 미포함)
 - [ ] `git status --porcelain aidlc-docs/` 출력 없음 — aidlc-docs 무변경
 - [ ] requirements.txt·.env.example·.gitignore 무변경 (의존성·env 키·ignore 패턴 추가 없음)
-- [ ] 전 스위트 그린, wo/105에만 커밋
+- [ ] 전 스위트 그린, wo/006에만 커밋
 
 ## 금지 사항
 - 절대 금지 블록 준수
@@ -219,7 +219,7 @@ WO-106은 범위 제외 확정(Q4)이므로 이 WO가 MVP 마지막 WO다. 완�
 - pytest에 Ollama/LLM/네트워크 의존 테스트 삽입 금지 — 스모크는 수동 확인 전용
 - requirements.txt에 의존성 추가 금지, .env.example에 키 추가 금지
 
-security-sensitive: no — WO-102가 만든 고정 시드 합성 가짜 원장(허구 주소·금액·평판)을
+security-sensitive: no — WO-003가 만든 고정 시드 합성 가짜 원장(허구 주소·금액·평판)을
 읽기 전용으로 감사하는 순회 로직·한국어 프롬프트 텍스트·가짜 client 기반 테스트만 작성한다.
 실 API 키·자격증명·PII·실결제가 전혀 없고, LLM 호출도 로컬 Ollama뿐이라 외부 네트워크
 전송이 없으며, 산출물 데이터도 변경하지 않는다.

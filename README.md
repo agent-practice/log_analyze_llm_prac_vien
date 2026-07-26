@@ -66,4 +66,4 @@ python3 -m venv .venv
 - **개발 방법론: AI-DLC(Inception 문서) + fleet(tmux hermes 구현/codex review 레인)** — 스펙 승인 게이트, WO 단위 구현→검증→리뷰→머지 사이클을 학습 목적으로 정식 적용. 진행 기록은 [`aidlc-docs/`](aidlc-docs/), 작업 명령서는 [`work-orders/`](work-orders/).
 
 ## 로드맵
-[`docs/ROADMAP.md`](docs/ROADMAP.md) 참고 — WO-100~105(MVP) 완료, WO-106(유료 API 어댑터+채점 스크립트)은 범위 제외 확정.
+[`docs/ROADMAP.md`](docs/ROADMAP.md) 참고 — WO-001~006(MVP) 완료, WO-007(유료 API 어댑터+채점 스크립트)은 범위 제외 확정.
