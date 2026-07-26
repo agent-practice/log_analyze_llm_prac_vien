@@ -1,0 +1,4 @@
+.venv
+.agent-coder-guard
+__pycache__/
+.pytest_cache/
